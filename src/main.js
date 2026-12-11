@@ -1,6 +1,7 @@
 import './style.css';
 import { createViewer, createSample, createFace } from './scene.js';
 import { facialGuide, guideText } from './guide.js';
+import { sculptGuide } from './sculpt.js';
 
 const icons = import.meta.glob('/node_modules/lucide-static/icons/{scan-face,box,layers,maximize,move,zoom-in,upload,camera,download,info}.svg', { eager: true, query: '?raw', import: 'default' });
 for (const element of document.querySelectorAll('[data-icon]')) {
@@ -15,6 +16,9 @@ const cameraButton = byId('camera');
 const copyButton = byId('copy-guide');
 const video = byId('video');
 const wireButton = byId('toggle-wire');
+const suggestionsOnly = byId('suggestions-only');
+const guideGroups = byId('guide-groups');
+const catalog = sculptGuide();
 let viewer;
 let guide;
 let detectorPromise;
@@ -42,7 +46,7 @@ function setBusy(value) {
   busy = value;
   drop.disabled = value;
   cameraButton.disabled = value;
-  copyButton.disabled = value || !guide;
+  copyButton.disabled = value;
 }
 
 function setWire(value) {
@@ -105,7 +109,8 @@ async function scan(loadPhoto) {
       setWire(false);
     }
     byId('view-label').textContent = 'TU ROSTRO';
-    renderGuide(guide);
+    byId('copy-status').textContent = '';
+    renderGuide();
     status('Guía de ajustes lista.');
     byId('guide-title').focus({ preventScroll: true });
     byId('guia').scrollIntoView({ block: 'start' });
@@ -200,41 +205,99 @@ window.addEventListener('pagehide', stopCamera);
 wireButton.addEventListener('click', () => setWire(wireButton.getAttribute('aria-pressed') !== 'true'));
 byId('reset-view').addEventListener('click', () => viewer?.reset());
 
-function renderGuide(result) {
-  const groups = result.groups.map(({ category, region, controls }) => {
-    const section = document.createElement('section');
-    section.className = 'guide-group';
-    const title = document.createElement('h3');
-    title.textContent = category + ' → ' + region;
-    section.append(title);
+function renderControl({ name, start, end, value }) {
+  const row = document.createElement('div');
+  row.className = 'guide-row';
+  row.innerHTML = '<div class="row-label"><strong></strong><span></span></div><div class="scale" aria-hidden="true"><i></i></div><div class="ends"><span></span><span></span></div>';
+  const label = row.querySelector('strong');
+  const result = row.querySelector('.row-label span');
+  const scale = row.querySelector('.scale');
+  const [first, last] = row.querySelectorAll('.ends span');
+  label.textContent = name;
+  first.textContent = '0 · ' + start;
+  last.textContent = end + ' · 100';
+  scale.hidden = value === null;
+  if (value === null) {
+    result.textContent = guide ? 'Ajuste manual' : '';
+    result.classList.add('manual-label');
+  } else {
+    result.textContent = 'Sugerencia · ' + value;
+    scale.style.setProperty('--value', value + '%');
+  }
+  return row;
+}
 
-    for (const row of controls) {
-      const entry = document.createElement('div');
-      entry.className = 'guide-row';
-      entry.innerHTML = '<div class="row-label"><strong></strong><span></span></div><div class="scale" aria-hidden="true"><i></i></div><div class="ends"><span></span><span></span></div>';
-      entry.querySelector('strong').textContent = row.name;
-      entry.querySelector('.row-label span').textContent = String(row.value);
-      entry.querySelector('.scale').style.setProperty('--value', row.value + '%');
-      const [start, end] = entry.querySelectorAll('.ends span');
-      start.textContent = '0 · ' + row.start;
-      end.textContent = row.end + ' · 100';
-      section.append(entry);
+function renderGuide() {
+  const filtered = Boolean(guide && suggestionsOnly.checked);
+  const openCategories = new Set(
+    Array.from(guideGroups.querySelectorAll('details[open]'), (item) => item.dataset.category),
+  );
+  const categories = guide?.categories ?? catalog;
+  let totalSuggestions = 0;
+  let totalControls = 0;
+  const sections = [];
+
+  for (const category of categories) {
+    const section = document.createElement('details');
+    section.className = 'sculpt-category';
+    section.dataset.category = category.name;
+    section.open = filtered || (guideGroups.dataset.filtered !== 'true' && openCategories.has(category.name));
+    const summary = document.createElement('summary');
+    summary.textContent = category.name;
+    section.append(summary);
+
+    let suggestions = 0;
+    for (const layer of category.layers) {
+      const cards = document.createElement('div');
+      cards.className = 'sculpt-regions';
+
+      for (const region of layer.regions) {
+        totalControls += region.controls.length;
+        suggestions += region.controls.filter(({ value }) => value !== null).length;
+        const controls = filtered ? region.controls.filter(({ value }) => value !== null) : region.controls;
+        if (!controls.length) continue;
+
+        const card = document.createElement('section');
+        card.className = 'guide-group';
+        const title = document.createElement('h4');
+        title.textContent = region.name;
+        card.append(title, ...controls.map(renderControl));
+        cards.append(card);
+      }
+
+      if (!cards.childElementCount) continue;
+      const heading = document.createElement('h3');
+      heading.textContent = layer.name;
+      section.append(heading, cards);
     }
-    return section;
-  });
+
+    totalSuggestions += suggestions;
+    if (filtered && !suggestions) continue;
+    if (suggestions) {
+      const count = document.createElement('span');
+      count.textContent = suggestions === 1 ? '1 sugerencia' : suggestions + ' sugerencias';
+      summary.append(count);
+    }
+    sections.push(section);
+  }
+
+  guideGroups.dataset.filtered = String(filtered);
+  guideGroups.replaceChildren(...sections);
+  byId('guide-photo-hint').hidden = Boolean(guide);
+  byId('guide-filter').hidden = !guide;
+  byId('guide-count').textContent = totalSuggestions + ' sugerencias de ' + totalControls + ' controles';
+  copyButton.hidden = totalSuggestions === 0;
 
   const tips = [];
-  if (result.angled) tips.push('La cara parece girada o inclinada. Toma otra foto de frente para mejorar las estimaciones.');
-  if (result.mouthOpen) tips.push('Cierra la boca para estimar la altura de la boca y del mentón.');
+  if (guide?.angled) tips.push('La cara parece girada o inclinada. Toma otra foto de frente para mejorar las estimaciones.');
+  if (guide?.mouthOpen) tips.push('Cierra la boca para estimar la altura de la boca y del mentón.');
   const warning = byId('guide-warning');
   warning.textContent = tips.join(' ');
   warning.hidden = !tips.length;
-  byId('guide-groups').replaceChildren(...groups);
-  byId('guide-empty').hidden = true;
-  byId('guide-results').hidden = false;
-  byId('copy-status').textContent = '';
-  copyButton.hidden = false;
 }
+
+suggestionsOnly.addEventListener('change', renderGuide);
+renderGuide();
 
 copyButton.addEventListener('click', async () => {
   if (!guide || busy) return;

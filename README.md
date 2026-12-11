@@ -4,14 +4,14 @@ Guía web para recrear un rostro manualmente en **EA SPORTS FC 26 · Carrera de 
 
 ## Usar la guía
 
-1. Sube un JPG, PNG o WEBP de hasta 15 MB, o toma una foto con la cámara. Ponte de frente con expresión neutra y luz uniforme.
-2. En FC 26, elige una cabeza base parecida y abre **Head → Sculpt**. En **Access Sculpting Options**, activa **Advanced Sculpt**. Para las tarjetas de la guía, usa la capa **Skeletal**.
-3. Selecciona la ruta indicada. Por ejemplo, en **Nose → Nose**, «0 · Narrow / Widen · 100» identifica el control de anchura. Pon el número que indique tu tarjeta.
-4. Compara el resultado con tu foto y usa **Copiar ajustes** para guardar la lista en texto.
+1. Abre **Esculturado avanzado** en FaceLab para consultar el catálogo en español. Cada categoría indica la capa, la zona y los extremos de cada control.
+2. En el juego, elige una cabeza base parecida y abre **Cabeza → Esculpir**. Activa el esculturado avanzado y elige la capa indicada en la guía.
+3. Para obtener sugerencias, sube un JPG, PNG o WEBP de hasta 15 MB o toma una foto con la cámara. Ponte de frente con expresión neutra y luz uniforme.
+4. Usa **Mostrar solo las sugerencias de la foto** para concentrarte en los valores calculados y **Copiar sugerencias** para guardarlos como texto.
 
-La guía muestra hasta doce valores entre 0 y 100, redondeados en pasos de 5. Los nombres, las capas y los extremos se comprobaron en el vídeo de referencia. Las proporciones estiman valores iniciales y la deformación depende de la cabeza base. El vídeo muestra el editor en inglés. La app avisa si parece que la cara está girada y omite dos ajustes de altura si detecta la boca abierta. Los rasgos de perfil, el pelo y el tono de piel se revisan a mano.
+Las etiquetas son traducciones de los menús en inglés del video de referencia. La foto permite estimar hasta doce valores de 0 a 100, redondeados en pasos de cinco. Ajusta los demás controles a mano, especialmente los que dependen del perfil. La app avisa si la cara parece girada y deja sin estimar las alturas de la boca y del mentón cuando detecta la boca abierta.
 
-[Referencia visual del menú de FC 26 (1:05)](https://youtu.be/OCShfjh-KjE?t=65).
+[Referencia del acceso al menú de escultura (1:05)](https://youtu.be/OCShfjh-KjE?t=65).
 
 ## Ejecutar
 

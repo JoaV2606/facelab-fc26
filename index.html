@@ -38,33 +38,25 @@
       </section>
       <section class="panel info-panel">
         <h2><span class="step">02</span> Ajusta tu jugador</h2>
-        <p>Elige una cabeza base parecida. Abre Head → Sculpt, activa Advanced Sculpt y selecciona la capa Skeletal.</p>
-        <a class="secondary guide-link" href="#guia">Ver ajustes <span aria-hidden="true">↓</span></a>
+        <p>Elige una cabeza base parecida. En el juego, abre Cabeza → Esculpir y activa el esculturado avanzado en las opciones de escultura.</p>
+        <a class="secondary guide-link" href="#guia">Ver esculturado avanzado <span aria-hidden="true">↓</span></a>
       </section>
     </aside>
   </div>
   <section id="guia" class="guide">
-    <div class="guide-head"><div><div class="eyebrow"><span></span> CARRERA DE JUGADOR</div><h2 id="guide-title" tabindex="-1">Tu guía de ajustes</h2></div><button id="copy-guide" class="secondary" type="button" hidden>Copiar ajustes</button></div>
-    <div id="guide-empty"><span data-icon="scan-face"></span><strong>Empieza con una foto frontal</strong><p>Aquí verás qué rasgos ajustar y dónde situar cada control.</p></div>
-    <div id="guide-results" hidden>
-      <p class="guide-explain">En la capa <strong>Skeletal</strong>, selecciona la categoría y la zona de cada tarjeta. Busca el control por los dos nombres de sus extremos y pon el número indicado (0–100).</p>
-      <p class="guide-explain">Las rutas y los extremos se verificaron en el tutorial. Los números sugeridos se estiman a partir de tu foto y sirven de punto de partida para la cabeza base que elijas.</p>
-      <p id="guide-warning" class="guide-warning" hidden></p>
-      <div id="guide-groups" class="guide-groups"></div>
-      <p class="guide-explain final-note">Compara el resultado con tu foto y revisa el perfil del jugador antes de guardar.</p>
+    <div class="guide-head">
+      <h2 id="guide-title" tabindex="-1">Esculturado avanzado</h2>
+      <button id="copy-guide" class="secondary" type="button" hidden>Copiar sugerencias</button>
     </div>
+    <p class="guide-explain">Abre una categoría y elige en el juego la capa y la zona indicadas. Los extremos identifican cada control y su dirección de 0 a 100.</p>
+    <p id="guide-photo-hint" class="guide-explain">Sube una foto frontal para obtener sugerencias para los rasgos que FaceLab puede medir.</p>
+    <div class="guide-filter" id="guide-filter" hidden>
+      <label><input type="checkbox" id="suggestions-only"> Mostrar solo las sugerencias de la foto</label>
+      <p id="guide-count" role="status"></p>
+    </div>
+    <p id="guide-warning" class="guide-warning" hidden></p>
     <p id="copy-status" role="status"></p>
-    <details class="menu-reference">
-      <summary>Otros ajustes que muestra el tutorial</summary>
-      <ul>
-        <li><strong>Skin</strong> · Skin Tone, Complexion y Skin Surface.</li>
-        <li><strong>Face</strong> · Eye Colour y preajustes de ojos, cejas y nariz.</li>
-        <li><strong>Hair</strong> · Hair Colour, Hair Style, Eyebrows y Facial Hair.</li>
-        <li><strong>Sculpt</strong> · Ears y Forehead, además de las capas Flesh y Fat. Usa una vista de perfil para los controles Back → Forward.</li>
-        <li><strong>Define</strong> · Variation e Intensity para detalles como Brow Ridge, Eyebags y Lip Border.</li>
-      </ul>
-      <a href="https://youtu.be/OCShfjh-KjE?t=65" target="_blank" rel="noopener noreferrer">Ver el menú Sculpt en el tutorial (1:05)</a>
-    </details>
+    <div id="guide-groups" class="guide-groups"></div>
   </section>
 </main>
 <footer class="shell footer"><span>FaceLab</span><span>Proyecto independiente de Electronic Arts</span></footer>
